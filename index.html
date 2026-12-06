@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>คำต้องห้าม</title>
+<style>
+  :root {
+    --bg: #14121f;
+    --card: #221f33;
+    --card2: #2d2944;
+    --text: #f3f1ff;
+    --muted: #a39fc0;
+    --accent: #ff5c7a;
+    --accent2: #ffb547;
+    --ok: #4bd6a0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif; }
+  body { min-height: 100vh; display: flex; justify-content: center; }
+  main { width: 100%; max-width: 520px; padding: 20px 16px 40px; }
+  h1 { font-size: 2rem; margin: 8px 0 4px; text-align: center; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 1.2rem; margin: 0 0 12px; }
+  .sub { color: var(--muted); text-align: center; margin: 0 0 20px; font-size: .95rem; }
+  .panel { background: var(--card); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+  label { display: block; color: var(--muted); font-size: .9rem; margin: 12px 0 6px; }
+  button { font: inherit; border: 0; border-radius: 14px; padding: 14px 16px; cursor: pointer;
+    background: var(--card2); color: var(--text); font-weight: 600; }
+  button:active { transform: scale(.97); }
+  .btn-main { background: var(--accent); color: #fff; width: 100%; font-size: 1.1rem; margin-top: 16px; }
+  .btn-alt { background: var(--card2); width: 100%; margin-top: 10px; }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+  .stepper { display: flex; align-items: center; justify-content: space-between; background: var(--card2);
+    border-radius: 14px; padding: 6px; }
+  .stepper button { width: 52px; height: 52px; font-size: 1.6rem; padding: 0; background: var(--bg); }
+  .stepper output { font-size: 2rem; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 999px; font-weight: 500; }
+  .chip.on { background: var(--accent2); color: #222; }
+  input[type=text] { font: inherit; width: 100%; padding: 14px; border-radius: 14px; border: 2px solid var(--card2);
+    background: var(--bg); color: var(--text); font-size: 1.4rem; text-align: center; letter-spacing: .25em;
+    text-transform: uppercase; }
+  input[type=text]:focus { outline: none; border-color: var(--accent2); }
+  .code-box { text-align: center; }
+  .code { font-size: 2.6rem; font-weight: 800; letter-spacing: .2em; color: var(--accent2); margin: 4px 0; }
+  .meta { color: var(--muted); font-size: .9rem; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid button { aspect-ratio: 1; font-size: 1.6rem; font-weight: 800; padding: 0; }
+  .grid button.sel { background: var(--accent); }
+  .players { display: grid; gap: 10px; }
+  .player { display: flex; align-items: center; gap: 12px; background: var(--card2); border-radius: 14px;
+    padding: 12px 14px; cursor: pointer; user-select: none; transition: opacity .2s; }
+  .player .num { width: 44px; height: 44px; border-radius: 50%; background: var(--bg); display: grid;
+    place-items: center; font-weight: 800; font-size: 1.2rem; flex-shrink: 0; }
+  .player .word { font-size: 1.6rem; font-weight: 700; flex: 1; word-break: break-word; }
+  .player .tag { font-size: .8rem; color: var(--muted); }
+  .player.me { background: transparent; border: 2px dashed var(--accent); cursor: default; }
+  .player.me .word { color: var(--muted); font-size: 1.2rem; }
+  .player.out { opacity: .35; }
+  .player.out .word { text-decoration: line-through; }
+  .hint { color: var(--muted); font-size: .85rem; text-align: center; margin-top: 10px; }
+  .blur .player:not(.me) .word { filter: blur(12px); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .topbar .code-sm { font-weight: 800; color: var(--accent2); letter-spacing: .15em; }
+  .small { padding: 8px 12px; font-size: .9rem; border-radius: 10px; }
+  .rules { color: var(--muted); font-size: .92rem; line-height: 1.6; padding-left: 20px; margin: 0; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--ok); color: #111;
+    padding: 10px 18px; border-radius: 999px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  .err { color: var(--accent); text-align: center; margin-top: 8px; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>คำ<span>ต้องห้าม</span></h1>
+  <p class="sub">ทุกคนมีคำห้ามพูด — เห็นของเพื่อน แต่ไม่เห็นของตัวเอง</p>
+
+  <!-- หน้าแรก -->
+  <section id="home">
+    <div class="panel">
+      <h2>สร้างห้องใหม่</h2>
+      <label>จำนวนผู้เล่น</label>
+      <div class="stepper">
+        <button id="minus" aria-label="ลด">−</button>
+        <output id="count">4</output>
+        <button id="plus" aria-label="เพิ่ม">+</button>
+      </div>
+      <label>หมวดคำ</label>
+      <div class="chips" id="cats"></div>
+      <button class="btn-main" id="create">สร้างห้อง</button>
+    </div>
+
+    <div class="panel">
+      <h2>เข้าห้องของเพื่อน</h2>
+      <input type="text" id="joinCode" maxlength="5" placeholder="รหัสห้อง" autocomplete="off">
+      <div class="err" id="joinErr"></div>
+      <button class="btn-main" id="join" style="background:var(--accent2);color:#222">เข้าห้อง</button>
+    </div>
+
+    <div class="panel">
+      <h2>วิธีเล่น</h2>
+      <ol class="rules">
+        <li>คนหนึ่งสร้างห้อง แล้วบอกรหัสห้อง (หรือส่งลิงก์) ให้เพื่อน</li>
+        <li>ทุกคนเข้าห้องด้วยมือถือตัวเอง แล้วเลือก <b>หมายเลขของตัวเอง</b> (ห้ามซ้ำกัน)</li>
+        <li>จอจะแสดงหมายเลขและคำต้องห้ามของ <b>คนอื่น</b> — ของเราจะถูกซ่อนไว้</li>
+        <li>คุยกันตามปกติ พยายามหลอกล่อให้เพื่อนพูดคำของเขาออกมา</li>
+        <li>ใครพูดคำต้องห้ามของตัวเอง = ออก! แตะที่ชื่อเพื่อนเพื่อขีดฆ่า</li>
+        <li>คนสุดท้ายที่รอดคือผู้ชนะ</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- เลือกหมายเลข -->
+  <section id="pick" class="hidden">
+    <div class="panel code-box">
+      <div class="meta">รหัสห้อง</div>
+      <div class="code" id="roomCode"></div>
+      <div class="meta" id="roomMeta"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="small" id="copyLink">คัดลอกลิงก์</button>
+        <button class="small" id="share">แชร์</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>คุณคือหมายเลขอะไร?</h2>
+      <div class="grid" id="numGrid"></div>
+      <p class="hint">ตกลงกันในกลุ่มก่อนว่าใครเป็นหมายเลขไหน</p>
+    </div>
+    <button class="btn-alt" id="backHome">← กลับหน้าแรก</button>
+  </section>
+
+  <!-- เล่นเกม -->
+  <section id="play" class="hidden">
+    <div class="topbar">
+      <div>ห้อง <span class="code-sm" id="playCode"></span> · รอบ <span id="playRound"></span></div>
+      <button class="small" id="toggleBlur">ซ่อนจอ</button>
+    </div>
+    <div class="players" id="players"></div>
+    <p class="hint">แตะที่เพื่อนเพื่อขีดฆ่าเมื่อเขาพูดคำต้องห้าม</p>
+    <button class="btn-main" id="nextRound">รอบใหม่ (สุ่มคำใหม่)</button>
+    <p class="hint">ทุกคนต้องกด "รอบใหม่" พร้อมกัน — รหัสห้องจะเปลี่ยนให้ตรงกัน</p>
+    <button class="btn-alt" id="changeNum">เปลี่ยนหมายเลข</button>
+    <button class="btn-alt" id="leave">ออกจากห้อง</button>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------------- คลังคำ ----------------
+const CATEGORIES = [
+  { name: "คำพูดติดปาก", words: [
+    "ไม่","ใช่","จริง","อะไร","ทำไม","เอา","ได้","รู้","คิด","กิน","ไป","มา","ดู","บอก","เลย","แล้ว",
+    "นะ","อ๋อ","โอเค","เหรอ","จ้า","555","แบบ","ก็","เดี๋ยว","ตอนนี้","พรุ่งนี้","เมื่อวาน","เพื่อน","เงิน",
+    "เหนื่อย","หิว","ง่วง","สวย","น่ารัก","เก่ง","ชอบ","รัก","เกลียด","กลัว","สนุก","ขอบคุณ","ขอโทษ",
+    "งาน","เรียน","บ้าน","รถ","โทรศัพท์","น้ำ","ข้าว"
+  ]},
+  { name: "อาหาร", words: [
+    "ข้าวผัด","ส้มตำ","ไก่ทอด","หมูกระทะ","ชาบู","ก๋วยเตี๋ยว","ผัดไทย","ต้มยำ","กะเพรา","ข้าวมันไก่",
+    "ไข่เจียว","พิซซ่า","แฮมเบอร์เกอร์","ซูชิ","ราเมง","ชานม","กาแฟ","ชาเย็น","โกโก้","น้ำแข็ง","ไอศกรีม",
+    "เค้ก","ขนมปัง","มาม่า","หมูปิ้ง","ลูกชิ้น","ทุเรียน","มะม่วง","กล้วย","ส้ม","แตงโม","เบียร์","โค้ก","นม","ไข่"
+  ]},
+  { name: "สิ่งของ", words: [
+    "มือถือ","กระเป๋า","รองเท้า","แว่นตา","นาฬิกา","ปากกา","หนังสือ","โต๊ะ","เก้าอี้","ทีวี","แอร์","พัดลม",
+    "หมอน","ผ้าห่ม","ร่ม","กุญแจ","กระจก","แก้ว","จาน","ช้อน","ตู้เย็น","คอมพิวเตอร์","หูฟัง","สายชาร์จ",
+    "หมวก","เสื้อ","กางเกง","ถุงเท้า","รถยนต์","มอเตอร์ไซค์","จักรยาน","ไฟ","ประตู","หน้าต่าง","บัตร"
+  ]},
+  { name: "สถานที่", words: [
+    "ทะเล","ภูเขา","โรงเรียน","มหาลัย","ออฟฟิศ","ห้าง","ตลาด","เซเว่น","โรงพยาบาล","วัด","สนามบิน",
+    "ร้านกาแฟ","โรงหนัง","สวนสาธารณะ","ห้องน้ำ","ห้องนอน","ครัว","ยิม","คอนโด","หอพัก","ญี่ปุ่น","เกาหลี",
+    "เชียงใหม่","ภูเก็ต","พัทยา","กรุงเทพ","บีทีเอส","ปั๊มน้ำมัน","ธนาคาร","สถานีตำรวจ"
+  ]},
+  { name: "สัตว์", words: [
+    "หมา","แมว","ช้าง","ไก่","หมู","วัว","ควาย","ปลา","กุ้ง","ปู","นก","เป็ด","ลิง","เสือ","สิงโต","งู",
+    "จระเข้","เต่า","กระต่าย","หนู","ม้า","ยุง","มด","แมลงสาบ","จิ้งจก","ผีเสื้อ","ยีราฟ","หมี","แพนด้า","ฉลาม"
+  ]},
+];
+CATEGORIES.push({ name: "ผสมทุกหมวด", words: [...new Set(CATEGORIES.flatMap(c => c.words))] });
+
+const MIN_P = 2, MAX_P = 12;
+const NP = MAX_P - MIN_P + 1;            // 11
+const NC = CATEGORIES.length;            // 6
+const MAX_SEED = 40000;                  // 40000*6*11 < 32^5
+const ALPHA = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"; // ตัด 0 O 1 I ที่สับสนง่าย
+
+// ---------------- รหัสห้อง ----------------
+function encode(seed, cat, count) {
+  let n = (seed * NC + cat) * NP + (count - MIN_P), s = "";
+  for (let i = 0; i < 5; i++) { s = ALPHA[n % 32] + s; n = Math.floor(n / 32); }
+  return s;
+}
+function decode(code) {
+  code = (code || "").trim().toUpperCase().replace(/0/g, "O").replace(/1/g, "I");
+  if (code.length !== 5) return null;
+  let n = 0;
+  for (const ch of code) { const v = ALPHA.indexOf(ch); if (v < 0) return null; n = n * 32 + v; }
+  const count = n % NP + MIN_P; n = Math.floor(n / NP);
+  const cat = n % NC; const seed = Math.floor(n / NC);
+  if (seed >= MAX_SEED) return null;
+  return { seed, cat, count, code };
+}
+
+// สุ่มแบบกำหนด seed ได้ — ทุกเครื่องที่ใช้รหัสเดียวกันจะได้คำเหมือนกัน
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function wordsFor(room) {
+  const list = CATEGORIES[room.cat].words.slice();
+  const rnd = mulberry32(room.seed * 7919 + room.cat * 131 + room.count);
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list.slice(0, room.count);
+}
+// รอบถัดไป: seed ใหม่ที่คำนวณได้เหมือนกันทุกเครื่อง
+function nextSeed(seed) { return (seed * 48271 + 12345) % MAX_SEED; }
+
+// ---------------- สถานะ ----------------
+const $ = id => document.getElementById(id);
+let count = 4, cat = 0, room = null, me = null, round = 1, out = new Set(), blurred = false;
+
+function show(id) {
+  for (const s of ["home", "pick", "play"]) $(s).classList.toggle("hidden", s !== id);
+  window.scrollTo(0, 0);
+}
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 1600);
+}
+function save() {
+  if (room) localStorage.setItem("kt_state", JSON.stringify({ code: room.code, me, round, out: [...out] }));
+  else localStorage.removeItem("kt_state");
+}
+function link() { return location.origin + location.pathname + "?room=" + room.code; }
+
+// ---------------- หน้าแรก ----------------
+function renderCats() {
+  $("cats").innerHTML = "";
+  CATEGORIES.forEach((c, i) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (i === cat ? " on" : ""); b.textContent = c.name;
+    b.onclick = () => { cat = i; renderCats(); };
+    $("cats").appendChild(b);
+  });
+}
+$("minus").onclick = () => { count = Math.max(MIN_P, count - 1); $("count").value = count; };
+$("plus").onclick = () => { count = Math.min(MAX_P, count + 1); $("count").value = count; };
+$("create").onclick = () => {
+  const seed = Math.floor(Math.random() * MAX_SEED);
+  enterRoom(decode(encode(seed, cat, count)), 1);
+};
+$("join").onclick = () => {
+  const r = decode($("joinCode").value);
+  if (!r) { $("joinErr").textContent = "รหัสห้องไม่ถูกต้อง"; return; }
+  $("joinErr").textContent = ""; enterRoom(r, 1);
+};
+$("joinCode").addEventListener("keydown", e => { if (e.key === "Enter") $("join").click(); });
+
+// ---------------- เลือกหมายเลข ----------------
+function enterRoom(r, rd) {
+  room = r; round = rd; me = null; out = new Set();
+  history.replaceState(null, "", "?room=" + r.code);
+  renderPick(); show("pick"); save();
+}
+function renderPick() {
+  $("roomCode").textContent = room.code;
+  $("roomMeta").textContent = `${room.count} ผู้เล่น · หมวด${CATEGORIES[room.cat].name}`;
+  $("numGrid").innerHTML = "";
+  for (let i = 1; i <= room.count; i++) {
+    const b = document.createElement("button");
+    b.textContent = i; if (i === me) b.className = "sel";
+    b.onclick = () => { me = i; save(); renderPlay(); show("play"); };
+    $("numGrid").appendChild(b);
+  }
+}
+$("copyLink").onclick = async () => {
+  try { await navigator.clipboard.writeText(link()); toast("คัดลอกลิงก์แล้ว"); }
+  catch { prompt("คัดลอกลิงก์นี้:", link()); }
+};
+$("share").onclick = async () => {
+  if (navigator.share) {
+    try { await navigator.share({ title: "คำต้องห้าม", text: `มาเล่นคำต้องห้าม! รหัสห้อง ${room.code}`, url: link() }); } catch {}
+  } else $("copyLink").click();
+};
+$("backHome").onclick = leave;
+
+// ---------------- เล่น ----------------
+function renderPlay() {
+  $("playCode").textContent = room.code;
+  $("playRound").textContent = round;
+  const words = wordsFor(room);
+  const box = $("players"); box.innerHTML = "";
+  box.classList.toggle("blur", blurred);
+  for (let i = 1; i <= room.count; i++) {
+    const d = document.createElement("div");
+    const isMe = i === me;
+    d.className = "player" + (isMe ? " me" : "") + (out.has(i) ? " out" : "");
+    d.innerHTML = `<div class="num">${i}</div>
+      <div class="word">${isMe ? "??? (คำของคุณ)" : words[i - 1]}</div>
+      <div class="tag">${isMe ? "คุณ" : (out.has(i) ? "ออกแล้ว" : "")}</div>`;
+    if (!isMe) d.onclick = () => { out.has(i) ? out.delete(i) : out.add(i); save(); renderPlay(); };
+    box.appendChild(d);
+  }
+}
+$("toggleBlur").onclick = () => {
+  blurred = !blurred; $("toggleBlur").textContent = blurred ? "แสดงจอ" : "ซ่อนจอ"; renderPlay();
+};
+$("nextRound").onclick = () => {
+  if (!confirm("เริ่มรอบใหม่? (ให้ทุกคนกดพร้อมกัน)")) return;
+  const r = decode(encode(nextSeed(room.seed), room.cat, room.count));
+  const keepMe = me;
+  room = r; round += 1; out = new Set(); me = keepMe;
+  history.replaceState(null, "", "?room=" + r.code);
+  save(); renderPlay(); toast("รอบ " + round + " · รหัสห้อง " + r.code);
+};
+$("changeNum").onclick = () => { renderPick(); show("pick"); };
+$("leave").onclick = () => { if (confirm("ออกจากห้อง?")) leave(); };
+function leave() {
+  room = null; me = null; save();
+  history.replaceState(null, "", location.pathname);
+  show("home");
+}
+
+// ---------------- เริ่มต้น ----------------
+renderCats();
+(function init() {
+  const q = new URLSearchParams(location.search).get("room");
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem("kt_state")); } catch {}
+  if (q) {
+    const r = decode(q);
+    if (!r) { show("home"); $("joinCode").value = q; $("joinErr").textContent = "รหัสห้องไม่ถูกต้อง"; return; }
+    if (saved && saved.code === r.code) {
+      room = r; me = saved.me; round = saved.round || 1; out = new Set(saved.out || []);
+      if (me) { renderPlay(); show("play"); } else { renderPick(); show("pick"); }
+    } else enterRoom(r, 1);
+  } else if (saved && decode(saved.code)) {
+    room = decode(saved.code); me = saved.me; round = saved.round || 1; out = new Set(saved.out || []);
+    history.replaceState(null, "", "?room=" + room.code);
+    if (me) { renderPlay(); show("play"); } else { renderPick(); show("pick"); }
+  } else show("home");
+})();
+</script>
+</body>
+</html>
